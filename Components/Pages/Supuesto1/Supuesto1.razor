@@ -1,0 +1,59 @@
+@page "/supuesto1"
+@using Blazor.Components.Pages.Supuesto1.Convocatorias
+
+<PageTitle>Supuesto Práctico 1</PageTitle>
+
+<h1>Supuesto Práctico 1</h1>
+
+<ul class="nav nav-tabs">
+<li class="nav-item active" role="tab">Convocatorias</li>
+<li class="nav-item">Entidades</li>
+<li class="nav-item">Subvencion</li>
+<li class="nav-item">Técnicos</li>
+<li class="nav-item">Revisiones</li>
+
+</ul>
+<!-- Pestañas (controladores) -->
+<ul class="nav nav-tabs" id="miTab" role="tablist">
+  <li class="nav-item" role="presentation">
+    <button class="nav-link active" id="subvenciones-tab" data-bs-toggle="tab" data-bs-target="#subvenciones-pane" type="button" role="tab" aria-controls="resumen-pane" aria-selected="true">
+      Convocatorias
+    </button>
+  </li>
+  <li class="nav-item" role="presentation">
+    <button class="nav-link" id="detalles-tab" data-bs-toggle="tab" data-bs-target="#detalles-pane" type="button" role="tab" aria-controls="detalles-pane" aria-selected="false">
+      Subvenciones
+    </button>
+  </li>
+  <li class="nav-item" role="presentation">
+    <button class="nav-link" id="contacto-tab" data-bs-toggle="tab" data-bs-target="#contacto-pane" type="button" role="tab" aria-controls="contacto-pane" aria-selected="false">
+      Técnicos
+    </button>
+  </li>
+  <li class="nav-item" role="presentation">
+    <button class="nav-link" id="revisiones-tab" data-bs-toggle="tab" data-bs-target="#contacto-pane" type="button" role="tab" aria-controls="contacto-pane" aria-selected="false">
+      Revisiones
+    </button>
+  </li>
+</ul>
+
+<!-- Contenido de cada pestaña -->
+<div class="tab-content border border-top-0 p-3" id="miTabContent">
+  <div class="tab-pane fade show active" id="subvenciones-pane" role="tabpanel" aria-labelledby="subvenciones-tab" tabindex="0">
+    <ConvocatoriasListado/>
+  </div>
+  <div class="tab-pane fade" id="detalles-pane" role="tabpanel" aria-labelledby="detalles-tab" tabindex="0">
+    <h4>Especificaciones</h4>
+    <p>Aquí puedes poner listas, tablas o información técnica del elemento.</p>
+  </div>
+  <div class="tab-pane fade" id="contacto-pane" role="tabpanel" aria-labelledby="contacto-tab" tabindex="0">
+    <h4>Contacto</h4>
+    <p>Incluye aquí un formulario, correo o datos de soporte.</p>
+  </div>
+</div>
+
+
+@code{
+
+
+}

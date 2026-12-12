@@ -1,0 +1,87 @@
+@rendermode InteractiveServer
+@using Blazor.Services
+@using Blazor.Models.DTO
+
+@implements IDisposable
+@inject NavigationManager NavigationManager
+@inject ConvocatoriaService ConvocatoriaService
+
+
+<h4>Resumen general</h4>
+<button class="btn btn-xs btn-success" @onclick="NuevoItem">Nuevo</button>
+<table class="table table-responsive">
+  <thead>
+    <td>ID</td>
+    <td>Año</td>
+    <td>Nombre</td>
+    <td>Acciones</td>
+  </thead>
+  <tbody>
+    @foreach (var item in convocatorias)
+    {
+      <tr>
+        <td>@item.Id</td>
+        <td>@item.Anyo</td>
+        <td>@item.Nombre</td>
+        <td>
+          <div class="btn-group" role="group" arial-label="Acciones">
+            <button type="button" class="btn btn-xs btn-secondary">Editar</button>
+            <button type="button" class="btn btn-xs btn-danger">Eliminar</button>
+          </div>
+        </td>
+      </tr>
+    }
+  </tbody>
+</table>
+<nav aria-label="Page navigation example">
+  <ul class="pagination">
+    <li class="page-item"><a class="page-link" href="#">Previous</a></li>
+    <li class="page-item"><a class="page-link" href="#">1</a></li>
+    <li class="page-item"><a class="page-link" href="#">2</a></li>
+    <li class="page-item"><a class="page-link" href="#">3</a></li>
+    <li class="page-item"><a class="page-link" href="#">Next</a></li>
+  </ul>
+</nav>
+  
+
+
+
+@code {
+
+  private List<ConvocatoriaDTO> convocatorias = new();
+  private CancellationTokenSource _cts = new CancellationTokenSource();
+  private bool _disposed;
+
+  protected override async Task OnInitializedAsync()
+  {
+    await LoadConvocatorias(_cts.Token);
+  }
+
+  public async Task LoadConvocatorias(CancellationToken cancellationToken = default)
+  {
+    try
+    {
+      convocatorias = await ConvocatoriaService.GetAllAsync(cancellationToken);
+    }
+    catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+    {
+      // Cancelación esperada al salir o destruir el componente
+
+
+    }
+  }
+
+  public void Dispose()
+  {
+    if (_disposed) return;
+    _disposed = true;
+
+    _cts.Cancel();
+    _cts.Dispose();
+  }
+
+  public void NuevoItem()
+  {
+      NavigationManager.NavigateTo("supuesto1/convocatorias/nueva");
+  }
+}

@@ -1,44 +1,32 @@
-using Npgsql;
+using Blazor.Data;
+using Blazor.Models;
+using Blazor.Models.DTO;
+using Microsoft.EntityFrameworkCore;
+using System.Linq;
 
-namespace Blazor.Services
+namespace Blazor.Services;
+
+public class ConvocatoriaService
 {
-    public record ConvocatoriaDto(int Id, int Anyo, string Nombre);
-    public class ConvocatoriaService
+    private readonly ApplicationDbContext _context;
+
+    public ConvocatoriaService(ApplicationDbContext applicationDbContext)
     {
-        private readonly NpgsqlDataSource _dataSource;
+        _context = applicationDbContext;
+    }
 
-        public ConvocatoriaService(NpgsqlDataSource dataSource)
-        {
-            _dataSource = dataSource;
-        }
+    public async Task<List<ConvocatoriaDTO>> GetAllAsync(CancellationToken cancellationToken = default)
+    {
+        var convocatorias = await _context.Convocatorias
+                    .AsNoTracking()
+                    .ToListAsync();
 
-        public async Task<List<ConvocatoriaDto>> GetConvocatoriasAsync()
-        {
-            var convocatorias = new List<ConvocatoriaDto>();
-
-            using (var connection = await _dataSource.OpenConnectionAsync())
-            {
-                using (var command = connection.CreateCommand())
-                {
-                    command.CommandText = "SELECT id, anyo, nombre FROM convocatoria";
-
-                    using (var reader = await command.ExecuteReaderAsync())
-                    {
-                        while (await reader.ReadAsync())
-                        {
-                            var convocatoria = new ConvocatoriaDto(
-                                reader.GetInt32(0),
-                                reader.GetInt32(1),
-                                reader.GetString(2)
-                            );
-                            convocatorias.Add(convocatoria);
-                        }
-                    }
-                }
-            }
-
-            return convocatorias;
-        }
-
+        return convocatorias
+            .Select(c => new ConvocatoriaDTO{
+                Id = c.Id,
+                Anyo = c.Anyo,
+                Nombre = c.Nombre ?? "Desconocida"
+            })
+            .ToList();
     }
 }

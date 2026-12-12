@@ -168,4 +168,8 @@ JOIN subvenciones.convocatoria c ON s.id_convocatoria = c.id
 WHERE c.anyo = '2026' AND s.estado = 'Concedida'
 GROUP BY e.id,e.nombre
 HAVING COUNT(*) > 0;
+
+
+
+
  

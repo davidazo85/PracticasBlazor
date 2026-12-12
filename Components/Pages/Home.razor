@@ -1,91 +1,12 @@
-﻿@page "/"
-@using Blazor.Services
+@page "/"
 
-@inject ConvocatoriaService convocatoriaService
+<PageTitle>Bienvenida</PageTitle>
 
-<PageTitle>Home</PageTitle>
+<h1>Bienvenido a la aplicación de Práctica C#</h1>
 
-<h1>Hello, world!</h1>
-
-Welcome to your new app.
-
-<ul class="nav nav-tabs">
-<li class="nav-item active" role="tab">Convocatorias</li>
-<li class="nav-item">Entidades</li>
-<li class="nav-item">Subvencion</li>
-<li class="nav-item">Técnicos</li>
-<li class="nav-item">Revisiones</li>
-
-</ul>
-<!-- Pestañas (controladores) -->
-<ul class="nav nav-tabs" id="miTab" role="tablist">
-  <li class="nav-item" role="presentation">
-    <button class="nav-link active" id="resumen-tab" data-bs-toggle="tab" data-bs-target="#resumen-pane" type="button" role="tab" aria-controls="resumen-pane" aria-selected="true">
-      Convocatorias
-    </button>
-  </li>
-  <li class="nav-item" role="presentation">
-    <button class="nav-link" id="detalles-tab" data-bs-toggle="tab" data-bs-target="#detalles-pane" type="button" role="tab" aria-controls="detalles-pane" aria-selected="false">
-      Subvenciones
-    </button>
-  </li>
-  <li class="nav-item" role="presentation">
-    <button class="nav-link" id="contacto-tab" data-bs-toggle="tab" data-bs-target="#contacto-pane" type="button" role="tab" aria-controls="contacto-pane" aria-selected="false">
-      Técnicos
-    </button>
-  </li>
-  <li class="nav-item" role="presentation">
-    <button class="nav-link" id="revisiones-tab" data-bs-toggle="tab" data-bs-target="#contacto-pane" type="button" role="tab" aria-controls="contacto-pane" aria-selected="false">
-      Revisiones
-    </button>
-  </li>
-</ul>
-
-<!-- Contenido de cada pestaña -->
-<div class="tab-content border border-top-0 p-3" id="miTabContent">
-  <div class="tab-pane fade show active" id="resumen-pane" role="tabpanel" aria-labelledby="resumen-tab" tabindex="0">
-    <h4>Resumen general</h4>
-    <p>Este es el contenido principal que se muestra al cargar la página.</p>
-    <table class="table table-responsive">
-        <thead>
-            <td>ID</td>
-            <td>Año</td>
-            <td>Nombre</td>
-        </thead>
-        <tbody>
-            @foreach(var item in convocatorias)
-            {
-                <td>@item.Id</td>
-                <td>@item.Anyo</td>
-                <td>@item.Nombre</td>
-            }
-        </tbody>
-    </table>
-  </div>
-  <div class="tab-pane fade" id="detalles-pane" role="tabpanel" aria-labelledby="detalles-tab" tabindex="0">
-    <h4>Especificaciones</h4>
-    <p>Aquí puedes poner listas, tablas o información técnica del elemento.</p>
-  </div>
-  <div class="tab-pane fade" id="contacto-pane" role="tabpanel" aria-labelledby="contacto-tab" tabindex="0">
-    <h4>Contacto</h4>
-    <p>Incluye aquí un formulario, correo o datos de soporte.</p>
-  </div>
-</div>
-
+Elige un supuesto práctico
 
 @code{
-
-    private List<ConvocatoriaDto> convocatorias = new();
-
-    protected override async Task OnInitializedAsync()
-    {
-        await LoadConvocatorias();
-    }
-
-    public async Task LoadConvocatorias()
-    {
-        convocatorias = await convocatoriaService.GetConvocatoriasAsync();
-    }
 
 
 }
