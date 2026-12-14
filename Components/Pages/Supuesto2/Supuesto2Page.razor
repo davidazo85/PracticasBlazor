@@ -1,0 +1,143 @@
+@page "/supuesto2"
+@rendermode InteractiveServer
+@using Blazor.Models
+@using Blazor.Services
+@using System.Linq
+
+
+
+<div class="container">
+    <h1>Supuesto 2</h1>
+    <p>This is the content for Supuesto 2.</p>
+    <button class="btn btn-primary" @onclick="RealizarPreguntas">Generar Supuesto</button>
+
+    <div class="row">
+        <div class="col-12">
+            Datos generados
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Id</th>
+                        <th>NIF</th>
+                        <th>Nombre</th>
+                        <th>Salario</th>
+                        <th>Activo</th>
+                        <th>IdDepartamento</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var empleado in empleados)
+                    {
+                        <tr>
+                            <td>@empleado.Id</td>
+                            <td>@empleado.Nif</td>
+                            <td>@empleado.Nombre</td>
+                            <td>@empleado.Salario</td>
+                            <td>@empleado.Activo</td>
+                            <td>@empleado.IdDepartamento</td>
+                        </tr>
+                    }
+                </tbody>
+
+            </table>
+        </div>
+        <div class="col-12">
+           Resultados Supuesto 2
+           <br/>
+
+           @TextoResultados
+        </div>
+    </div>
+
+</div>
+
+
+
+
+@code {
+
+    private IReadOnlyList<MockCompany> _companies = [];
+    private IReadOnlyList<MockPerson> _people = [];
+
+    private string TextoDatosGenerados {get;set;} = string.Empty;
+    private string TextoResultados {get;set;}
+    private List<EmpleadoSupuesto2> empleados = new();
+
+    protected override void OnInitialized() => ReloadData();
+
+    private void ReloadData()
+    {
+        _companies = MockDataGenerator.GenerateCompanies(5);
+        _people = MockDataGenerator.GeneratePeople(10);
+        int i = 1;
+        foreach(var item in _people)
+        {
+            
+            var empleado = new EmpleadoSupuesto2
+            {
+              Id = i,
+              Nif = item.Nif,
+              Nombre = item.FullName,
+              Salario = decimal.Parse((1000 * Random.Shared.NextDouble()).ToString()),
+              Activo = i%2 == 0 ? true : false,   
+              IdDepartamento= Random.Shared.Next(3)      
+            };
+            empleados.Add(empleado);
+            //TextoDatosGenerados += $"Id: {empleado.Id}, NIF: {empleado.Nif}, Nombre: {empleado.Nombre}, Salario: {empleado.Salario}, Activo: {empleado.Activo}, IdDepartamento: {empleado.IdDepartamento}";
+            i++;
+        }
+    }
+    protected override async Task OnParametersSetAsync()
+    {
+
+    }
+
+    private void RealizarPreguntas()
+    {
+
+        // 1.- Obtener el importe total de los salarios.
+        decimal importeTotalSalarios = empleados.Sum(e => e.Salario);
+        TextoResultados += $"El importe total de los salarios es {importeTotalSalarios} €\n\r";
+
+        // 2. Número de empleados activos
+        int activos = empleados.Count(e => e.Activo);
+        TextoResultados += $"El número de empleados activos es {activos}\n\r";
+
+        // 3. Buscar por nombre
+        var resultado = empleados
+            .Where(e => e.Nombre.Contains(
+                "García",
+                StringComparison.OrdinalIgnoreCase))
+            .ToList();
+        TextoResultados += $"El número de empleados cuyo nombre contiene 'García' es {resultado.Count}\n\r";
+
+        // 4. Diez empleados con mayor salario
+        var mejores = empleados
+            .OrderByDescending(e => e.Salario)
+            .Take(10)
+            .ToList();
+        TextoResultados += $"Los diez empleados con mayor salario son:\n\r";
+
+        // 5. Agrupar por departamento
+        var medias = empleados
+            .GroupBy(e => e.IdDepartamento)
+            .Select(g => new
+            {
+                Departamento = g.Key,
+                Media = g.Average(e => e.Salario)
+            })
+            .ToList();
+        TextoResultados += $"La media de salarios por departamento es:\n\r";
+        foreach (var item in medias)
+        {
+            TextoResultados += $"Departamento {item.Departamento}: {item.Media} €\n\r";
+        }
+
+        // 6. Buscar por NIF
+        var empleado = empleados
+            .FirstOrDefault(e => e.Nif == "12345678A");
+        TextoResultados += $"El empleado con NIF 12345678A es: {empleado?.Nombre ?? "No encontrado"}\n\r";
+
+    }
+
+}

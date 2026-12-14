@@ -25,6 +25,9 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 
 // Servicio de acceso a datos
 //builder.Services.AddScoped<ConvocatoriaSinEFService>();
+builder.Services.AddScoped<ToastService>();
+builder.Services.AddScoped<ModalService>();
+
 builder.Services.AddScoped<ConvocatoriaService>();
 
 var app = builder.Build();

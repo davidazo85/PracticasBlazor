@@ -1,0 +1,69 @@
+@using Blazor.Services
+
+@implements IDisposable
+@inject ToastService ToastService
+
+<div class="toast-wrapper" aria-live="polite">
+    @foreach (var toast in _toasts)
+    {
+        <div class="toast-item toast-@toast.Level.ToString().ToLower()" @key="toast.Id">
+            <span>@toast.Message</span>
+            <button type="button" class="toast-close" @onclick="() => Dismiss(toast.Id)">×</button>
+        </div>
+    }
+</div>
+
+@code {
+    private readonly List<ToastItem> _toasts = [];
+    private readonly Dictionary<Guid, CancellationTokenSource> _timers = [];
+
+    protected override void OnInitialized()
+    {
+        ToastService.OnShow += HandleShow;
+        ToastService.OnRemove += Dismiss;
+    }
+
+    private async void HandleShow(ToastItem toast)
+    {
+        _toasts.Add(toast);
+        await InvokeAsync(StateHasChanged);
+
+        if (toast.DurationMs > 0)
+        {
+            var cts = new CancellationTokenSource();
+            _timers[toast.Id] = cts;
+
+            try
+            {
+                await Task.Delay(toast.DurationMs, cts.Token);
+                Dismiss(toast.Id);
+            }
+            catch (TaskCanceledException) { }
+        }
+    }
+
+    private void Dismiss(Guid id)
+    {
+        if (_timers.Remove(id, out var cts))
+        {
+            cts.Cancel();
+            cts.Dispose();
+        }
+
+        if (_toasts.RemoveAll(t => t.Id == id) > 0)
+        {
+            _ = InvokeAsync(StateHasChanged);
+        }
+    }
+
+    public void Dispose()
+    {
+        ToastService.OnShow -= HandleShow;
+        ToastService.OnRemove -= Dismiss;
+        foreach (var cts in _timers.Values)
+        {
+            cts.Cancel();
+            cts.Dispose();
+        }
+    }
+}

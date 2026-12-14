@@ -2,12 +2,16 @@
 @page "/supuesto1/convocatorias/nueva"
 @using Blazor.Models.DTO
 @inject ILogger<ConvocatoriasNueva> Logger
-
+@inject ConvocatoriaService ConvocatoriaService    
 @inject NavigationManager NavigationManager
 
 <h1>Nueva Convocatoria</h1>
- 
-<button type="button" class="btn btn-primary" @onclick="Volver">Volver al listado</button>
+<div class="flex flex-col gap-2">
+        <button type="button" class="btn btn-primary" @onclick="Volver">Volver al listado</button>
+</div> 
+
+
+
 
 @if(mensajeDebug)
 {
@@ -41,13 +45,14 @@
 
 @code{
 
-    private ConvocatoriaDTO? Model;
+    [SupplyParameterFromForm]
+    private ConvocatoriaDTO? Model { get; set; }
 
     bool mensajeDebug = false;
     protected override void OnInitialized()
     {
         base.OnInitialized();
-        mensajeDebug = true;
+        mensajeDebug = false;
         int year = DateTime.Now.Year;
         Model = new ConvocatoriaDTO
         {
@@ -57,11 +62,21 @@
         };
     }
 
-    private void Submit() {
+    private async Task Submit() {
         Logger.LogInformation("Id = {convocatoria.Id}",Model?.Id);
         Logger.LogInformation("Año = {convocatoria.Anyo}",Model?.Anyo);
         Logger.LogInformation("Nombre = {convocatoria.Nombre}",Model?.Nombre);
         mensajeDebug = true;
+        var result = await ConvocatoriaService.AddAsync(Model!);
+        if(result)
+        {
+            Logger.LogInformation("Convocatoria añadida correctamente");
+            NavigationManager.NavigateTo("supuesto1");
+        }
+        else
+        {
+            Logger.LogError("Error al añadir la convocatoria");
+        }
     }
 
     public void Volver()

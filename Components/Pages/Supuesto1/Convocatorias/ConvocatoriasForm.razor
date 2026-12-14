@@ -1,0 +1,37 @@
+@using Blazor.Models.DTO
+@using Microsoft.AspNetCore.Components.Forms
+@inject ConvocatoriaService ConvocatoriaService
+@inject ILogger<ConvocatoriasForm> Logger
+
+
+@*
+<EditForm Model="Model" OnSubmit="Submit" Context="formContext">
+    <DataAnnotationsValidator />
+    <AntiforgeryToken/>
+    <div class="mb-3">
+        <label class="form-label">Año</label>
+        <InputText @bind-Value="Model!.Anyo" class="form-input"/>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Año</label>
+        <InputText @bind-Value="Model!.Nombre" class="form-input"/>
+    </div>
+</EditForm>
+
+*@
+
+
+@code{
+    [Parameter]
+    public ConvocatoriaDTO Model {get;set;} = new();
+    [Parameter]
+    public EventCallback<string> OnMensajeEnviado {get; set;}
+
+    private async Task Submit()
+    {
+        string mensaje = $"Formulario Enviado texto callback Id: {Model?.Id}, Año: {Model?.Anyo} y Nombre: {Model?.Nombre} ";
+        await OnMensajeEnviado.InvokeAsync(mensaje);
+    }
+
+
+}

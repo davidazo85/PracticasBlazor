@@ -1,0 +1,12 @@
+@inject ModalService ModalService
+
+<p>@Message</p>
+
+<div class="d-flex justify-content-end gap-2 mt-3">
+    <button class="btn btn-secondary" @onclick="() => ModalService.CloseAsync(false)">Cancelar</button>
+    <button class="btn btn-danger" @onclick="() => ModalService.CloseAsync(true)">Confirmar</button>
+</div>
+
+@code {
+    [Parameter] public string Message { get; set; } = "¿Estás seguro?";
+}

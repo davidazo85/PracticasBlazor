@@ -1,0 +1,46 @@
+@implements IDisposable
+@inject ModalService ModalService
+
+@if (ModalService.IsVisible && ModalService.ComponentType is not null)
+{
+    <div class="modal-backdrop fade @(ModalService.IsShown ? "show" : "")"></div>
+
+    <div class="modal fade d-block @(ModalService.IsShown ? "show" : "")"
+         tabindex="-1"
+         role="dialog"
+         aria-modal="true"
+         @onclick="() => ModalService.CloseAsync()">
+        
+        <div class="modal-dialog modal-dialog-centered" role="document" @onclick:stopPropagation="true">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">@ModalService.Title</h5>
+                    <button type="button"
+                            class="btn-close"
+                            aria-label="Cerrar"
+                            @onclick="() => ModalService.CloseAsync()"></button>
+                </div>
+                <div class="modal-body">
+                    <DynamicComponent Type="ModalService.ComponentType" Parameters="ModalService.Parameters" />
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    protected override void OnInitialized()
+    {
+        ModalService.OnChange += HandleStateChanged;
+    }
+
+    private void HandleStateChanged()
+    {
+        InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        ModalService.OnChange -= HandleStateChanged;
+    }
+}

@@ -1,14 +1,26 @@
 @rendermode InteractiveServer
 @using Blazor.Services
 @using Blazor.Models.DTO
+@using Blazor.Components.Shared
 
 @implements IDisposable
+@inject IJSRuntime JSRuntime
+@inject ToastService ToastService
+@inject ModalService ModalService
 @inject NavigationManager NavigationManager
 @inject ConvocatoriaService ConvocatoriaService
 
 
 <h4>Resumen general</h4>
-<button class="btn btn-xs btn-success" @onclick="NuevoItem">Nuevo</button>
+<div class="flex flex-col gap-2">
+  <button type="button" class="btn btn-primary" @onclick="NuevoItem">Nueva Convocatoria</button>
+  <input type="text" class="form-control" placeholder="Filtrar por nombre"
+         @bind="_filtroTexto" @oninput="OnFiltroTextoChanged" />
+</div>
+@if (_resultado is not null)
+{
+  <p class="mt-2">Resultado: @_resultado</p>
+}
 <table class="table table-responsive">
   <thead>
     <td>ID</td>
@@ -17,7 +29,7 @@
     <td>Acciones</td>
   </thead>
   <tbody>
-    @foreach (var item in convocatorias)
+    @foreach (var item in datatable.Data)
     {
       <tr>
         <td>@item.Id</td>
@@ -25,8 +37,11 @@
         <td>@item.Nombre</td>
         <td>
           <div class="btn-group" role="group" arial-label="Acciones">
-            <button type="button" class="btn btn-xs btn-secondary">Editar</button>
-            <button type="button" class="btn btn-xs btn-danger">Eliminar</button>
+            <button type="button" class="btn btn-xs btn-secondary"
+                    @onclick="() => Editar(item.Id, TipoEditar.Url)">Editar</button>
+            <button type="button" class="btn btn-xs btn-warning"
+                    @onclick="() => Editar(item.Id, TipoEditar.Callback)">Editar(Callback)</button>
+            <button type="button" class="btn btn-xs btn-danger" @onclick="() => Eliminar(item.Id)">Eliminar</button>
           </div>
         </td>
       </tr>
@@ -44,32 +59,133 @@
 </nav>
   
 
-
+<!-- Modal -->
+<div class="modal fade" id="modalEditarConvocatoria" tabindex="-1" aria-labelledby="exampleModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="exampleModalLabel">Modal title</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"
+                @onclick="CerrarModal"></button>
+      </div>
+      <div class="modal-body">
+        ...
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" @onclick="CerrarModal">Close</button>
+        <button type="button" class="btn btn-primary">Save changes</button>
+      </div>
+    </div>
+  </div>
+</div>
 
 @code {
-
-  private List<ConvocatoriaDTO> convocatorias = new();
+  
+  private DatatablePaginatedDTO<ConvocatoriaDTO> datatable = new DatatablePaginatedDTO<ConvocatoriaDTO>();
   private CancellationTokenSource _cts = new CancellationTokenSource();
   private bool _disposed;
+  private bool isEdit = false;
+  private ConvocatoriaDTO? ConvocatoriaSeleccionada { get; set; }
 
+  private string ModalId = "modalEditarConvocatoria";
+
+  private string? _resultado;
+
+  private string? _filtroTexto;
+
+  private int skip = 0;
+  private int take = 2;
   protected override async Task OnInitializedAsync()
   {
     await LoadConvocatorias(_cts.Token);
+  }
+  
+  private async Task OnFiltroTextoChanged(ChangeEventArgs e)
+  {
+    _filtroTexto = e.Value?.ToString();
+    await LoadConvocatorias(_cts.Token);
+  }
+  public void NuevoItem()
+  {
+    NavigationManager.NavigateTo("supuesto1/convocatorias/nueva");
   }
 
   public async Task LoadConvocatorias(CancellationToken cancellationToken = default)
   {
     try
     {
-      convocatorias = await ConvocatoriaService.GetAllAsync(cancellationToken);
+      datatable = await ConvocatoriaService.GetDataTableAsync(_filtroTexto ?? "", skip, take, cancellationToken);
+      ToastService.Show("Convocatorias cargadas correctamente", ToastLevel.Success);
     }
     catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
     {
       // Cancelación esperada al salir o destruir el componente
-
-
     }
   }
+
+  public enum TipoEditar
+  {
+    Url = 1,
+    Callback = 2
+  }
+
+  public async Task Editar(int id, TipoEditar tipo)
+  {
+    switch (tipo)
+    {
+      case TipoEditar.Url:
+        NavigationManager.NavigateTo($"supuesto1/convocatorias/editar/{id}");
+        break;
+      case TipoEditar.Callback:
+        await JSRuntime.InvokeVoidAsync("modalHelper.showModal", ModalId);
+        break;
+
+      default:
+
+        break;
+    }
+  }
+
+  private async Task Eliminar(int id)
+  {
+    try
+    {
+      var parametros = new Dictionary<string, object>
+      {
+        ["Message"] = "¿Quieres eliminar este registro?"
+      };
+
+      var respuesta = await ModalService.ShowAsync<ConfirmDialog>("Confirmar acción", parametros);
+      _resultado = respuesta is true ? "Eliminado" : "Cancelado";
+      if (respuesta is true)
+      {
+        var result = await ConvocatoriaService.RemoveAsync(id);
+        if (result)
+        {
+          ToastService.ShowWarning("Convocatoria ELIMINADA correctamente");
+          await LoadConvocatorias();
+        }
+      }
+      else
+      {
+        ToastService.ShowError("No se ha podido eliminar la convocatoria");
+      }
+    }
+    catch (Exception ex)
+    {
+       ToastService.ShowError(ex.Message);
+    }
+    
+
+  }
+
+  private async Task CerrarModal()
+  {
+    await JSRuntime.InvokeVoidAsync("modalHelper.hideModal", ModalId);
+  }
+
+
 
   public void Dispose()
   {
@@ -80,8 +196,4 @@
     _cts.Dispose();
   }
 
-  public void NuevoItem()
-  {
-      NavigationManager.NavigateTo("supuesto1/convocatorias/nueva");
-  }
 }

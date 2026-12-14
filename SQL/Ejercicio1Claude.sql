@@ -169,7 +169,25 @@ WHERE c.anyo = '2026' AND s.estado = 'Concedida'
 GROUP BY e.id,e.nombre
 HAVING COUNT(*) > 0;
 
+-- 4. (2 p.) Escriba las sentencias para crear los usuarios y asignar privilegios según los tres perfiles. Debe incluir el caso de las tablas que se creen en el futuro.
+-- Hay tres tipos de acceso:
+-- Un administrador, propietario del esquema, que ejecuta el DDL.
+-- La aplicación web Blazor, que solo hace operaciones CRUD, sin DDL.
+-- Un usuario de informes, con acceso de solo lectura.
+
+-- Este ejercicio es muy complejo NO creo que pongan algo así 
+
+CREATE USER Administrador PASSWORD 'Pruebas1';
+GRANT ALL PRIVILEGES ON 
 
 
+
+-- 5. (1,5 p.) Indique qué índices adicionales crearía y por qué.
+
+-- Crearía en las tablas que tiene claves foráneas ya que postgre no los crea por defecto
+
+CREATE INDEX idx_subvencion_entidad ON subvenciones.subvencion(id_entidad);
+CREATE INDEX idx_subvencion_convocatoria ON subvenciones.subvencion(id_convocatoria);
+CREATE INDEX idx_revision_tecnico ON subvenciones.revision(id_tecnico);
 
  
